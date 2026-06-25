@@ -17,13 +17,11 @@ flowchart LR
 ```
 
 
-*   **The Naive RAG Era (~2020–2023)**
-    *   *Concept:* Formally conceptualized by Lewis et al. (2020) and scaled with the LLM boom. Documents are split into fixed chunk sizes, converted into dense vectors via an embedding model, and stored in a vector database. At query time, the system uses cosine similarity to fetch the top $K$ chunks and appends them blindly as prompt context.
-    *   *Limitation:* Highly sensitive to noisy formatting, easily confused by bad chunk splits, and unable to resolve complex, global multi-document queries.
-*   **The Advanced RAG Era (~2023–2024)**
-    *   *Concept:* Introduced pre-retrieval and post-retrieval optimization layers. Pipelines adopted **Hierarchical Chunking** (Parent-Child relationships), **Query Rewriting**, and **Cross-Encoder Reranking** (e.g., Cohere, BGE) to filter out irrelevant text blocks before they hit the LLM context window.
-*   **The Modular, Agentic, & Graph RAG Era (~2024–Present)**
-    *   *Concept:* The modern production standard. Integrates **GraphRAG** (pioneered by Microsoft), which maps text chunks into a structural knowledge graph of entities and relationships. Concurrently, **Agentic RAG** transforms retrieval into an active loop where an autonomous LLM agent decides whether to search, validate its own findings, or branch out into continuous multi-hop web tool operations.
+| Era | Concept | Limitation | Year First Used | Paper Link |
+| --- | --- | --- | --- | --- |
+| **The Naive RAG Era (~2020–2023)** | Formally conceptualized by Lewis et al. (2020) and scaled with the LLM boom. Documents are split into fixed chunk sizes, converted into dense vectors via an embedding model, and stored in a vector database. At query time, the system uses cosine similarity to fetch the top $K$ chunks and appends them blindly as prompt context. | Highly sensitive to noisy formatting, easily confused by bad chunk splits, and unable to resolve complex, global multi-document queries. | 2020 | [Lewis et al., 2020](https://arxiv.org/abs/2005.11401) |
+| **The Advanced RAG Era (~2023–2024)** | Introduced pre-retrieval and post-retrieval optimization layers. Pipelines adopted **Hierarchical Chunking** (Parent-Child relationships), **Query Rewriting**, and **Cross-Encoder Reranking** (e.g., Cohere, BGE) to filter out irrelevant text blocks before they hit the LLM context window. | - | 2023 | [Gao et al., 2023](https://arxiv.org/abs/2312.10997) |
+| **The Modular, Agentic, & Graph RAG Era (~2024–Present)** | The modern production standard. Integrates **GraphRAG** (pioneered by Microsoft), which maps text chunks into a structural knowledge graph of entities and relationships. Concurrently, **Agentic RAG** transforms retrieval into an active loop where an autonomous LLM agent decides whether to search, validate its own findings, or branch out into continuous multi-hop web tool operations. | - | 2024 | [Edge et al., 2024](https://arxiv.org/abs/2404.16130) |
 
 ---
 
@@ -31,12 +29,11 @@ flowchart LR
 
 RAG systems are structurally categorized based on the complexity, direction, and multi-step layout of their retrieval-generation loops.
 
-*   **Corrective RAG (CRAG)**
-    *   *Mechanism:* Integrates a dedicated lightweight evaluator module to assess the quality of retrieved documents. If the retrieved content is flagged as irrelevant or low-quality, the system automatically triggers an external web search to correct the context matrix.
-*   **Self-RAG (Self-Reflective RAG)**
-    *   *Mechanism:* Trains the LLM to generate specialized reflection tokens (e.g., `[Retrieve]`, `[Critique]`, `[Utility]`) during inference. The model actively critiques its own generated responses against the source text to ensure factual alignment.
-*   **Speculative RAG**
-    *   *Mechanism:* Accelerates inference processing speed. A smaller, fast specialist model handles the heavy lifting of document chunk parsing and initial drafting, passing a condensed, high-yield summary to a frontier model for final polish.
+| Variant | Mechanism | Year First Used | Paper Link |
+| --- | --- | --- | --- |
+| **Corrective RAG (CRAG)** | Integrates a dedicated lightweight evaluator module to assess the quality of retrieved documents. If the retrieved content is flagged as irrelevant or low-quality, the system automatically triggers an external web search to correct the context matrix. | 2024 | [Yan et al., 2024](https://arxiv.org/abs/2401.15884) |
+| **Self-RAG (Self-Reflective RAG)** | Trains the LLM to generate specialized reflection tokens (e.g., `[Retrieve]`, `[Critique]`, `[Utility]`) during inference. The model actively critiques its own generated responses against the source text to ensure factual alignment. | 2023 | [Asai et al., 2023](https://arxiv.org/abs/2310.11511) |
+| **Speculative RAG** | Accelerates inference processing speed. A smaller, fast specialist model handles the heavy lifting of document chunk parsing and initial drafting, passing a condensed, high-yield summary to a frontier model for final polish. | 2024 | [Wang et al., 2024](https://arxiv.org/abs/2407.08223) |
 
 ---
 
@@ -44,17 +41,12 @@ RAG systems are structurally categorized based on the complexity, direction, and
 
 Depending on how information is stored and indexed inside the infrastructure stack, RAG dispatch kernels operate across distinct data paradigms.
 
-*   **Vector-Based Retrieval (Dense RAG)**
-    *   *Mechanism:* Relies on neural embedding models to convert text into multi-dimensional coordinate vectors, capturing semantic meaning rather than absolute word matches.
-    *   *Pros:* Exceptional at parsing synonyms and understanding abstract user intent.
-*   **Keyword-Based Retrieval (Sparse RAG / BM25)**
-    *   *Mechanism:* Relies on classical lexical algorithms (like BM25) to map explicit word frequencies and exact token overlaps.
-    *   *Pros:* Vital for finding alphanumeric codes, specific serial numbers, or unique legal names that semantic vectors easily blur.
-*   **Hybrid RAG (Dense + Sparse Fusion)**
-    *   *Mechanism:* Combines both dense and sparse pipelines in parallel, merging their outputs using **Reciprocal Rank Fusion (RRF)** to optimize keyword precision and semantic context simultaneously.
-*   **GraphRAG (Entity-Relationship RAG)**
-    *   *Mechanism:* Extracts semantic triples (Subject-Predicate-Object) from text data to build a massive localized knowledge graph, using community detection algorithms to generate high-level global summaries.
-    *   *Pros:* Exceptional for multi-document synthesis, such as answering: `"What are the top 5 recurring systemic software bugs across all Q4 audit reports?"`
+| Modality | Mechanism | Pros | Year First Used | Paper Link |
+| --- | --- | --- | --- | --- |
+| **Vector-Based Retrieval (Dense RAG)** | Relies on neural embedding models to convert text into multi-dimensional coordinate vectors, capturing semantic meaning rather than absolute word matches. | Exceptional at parsing synonyms and understanding abstract user intent. | 2020 | [Karpukhin et al., 2020](https://arxiv.org/abs/2004.04906) |
+| **Keyword-Based Retrieval (Sparse RAG / BM25)** | Relies on classical lexical algorithms (like BM25) to map explicit word frequencies and exact token overlaps. | Vital for finding alphanumeric codes, specific serial numbers, or unique legal names that semantic vectors easily blur. | 1994 | [Robertson et al., 1994](https://trec.nist.gov/pubs/trec3/papers/city.brooklyn.ps) |
+| **Hybrid RAG (Dense + Sparse Fusion)** | Combines both dense and sparse pipelines in parallel, merging their outputs using **Reciprocal Rank Fusion (RRF)** to optimize keyword precision and semantic context simultaneously. | - | 2022 | [Gao et al., 2023](https://arxiv.org/abs/2312.10997) |
+| **GraphRAG (Entity-Relationship RAG)** | Extracts semantic triples (Subject-Predicate-Object) from text data to build a massive localized knowledge graph, using community detection algorithms to generate high-level global summaries. | Exceptional for multi-document synthesis, such as answering: `"What are the top 5 recurring systemic software bugs across all Q4 audit reports?"` | 2024 | [Edge et al., 2024](https://arxiv.org/abs/2404.16130) |
 
 ---
 
@@ -62,21 +54,18 @@ Depending on how information is stored and indexed inside the infrastructure sta
 
 Deploying production-grade RAG requires balancing data preparation, prompt budgets, and retrieval metrics.
 
-*   **The "Lost in the Middle" Phenomenon**
-    *   *The Bottleneck:* Research shows LLMs excel at reading data at the absolute beginning or end of a prompt context, but frequently drop or ignore data buried in the middle.
-    *   *Mitigation:* Implementing **Reranking Models** to strictly bound the maximum context size ($K \le 5$) and push the most context-critical text fragments directly to the tip of the context tensor.
-*   **Vector Database Scaling & Indexing**
-    *   *The Bottleneck:* As enterprise data reaches billions of entries, brute-force exact vector searches become highly latent.
-    *   *Mitigation:* Employing data approximation structures like **Hierarchical Navigable Small World (HNSW)** grids or **Inverted File with Product Quantization (IVF-PQ)** inside vector databases (e.g., Pinecone, Milvus, Qdrant).
+| Challenge | The Bottleneck | Mitigation | Year First Used | Paper Link |
+| --- | --- | --- | --- | --- |
+| **The "Lost in the Middle" Phenomenon** | Research shows LLMs excel at reading data at the absolute beginning or end of a prompt context, but frequently drop or ignore data buried in the middle. | Implementing **Reranking Models** to strictly bound the maximum context size ($K \le 5$) and push the most context-critical text fragments directly to the tip of the context tensor. | 2023 | [Liu et al., 2023](https://arxiv.org/abs/2307.03172) |
+| **Vector Database Scaling & Indexing** | As enterprise data reaches billions of entries, brute-force exact vector searches become highly latent. | Employing data approximation structures like **Hierarchical Navigable Small World (HNSW)** grids or **Inverted File with Product Quantization (IVF-PQ)** inside vector databases (e.g., Pinecone, Milvus, Qdrant). | 2016 | [Malkov & Yashunin, 2016](https://arxiv.org/abs/1603.09320) |
 
 ---
 
 ## 5. Frontier Real-World Applications
 
-*   **Enterprise Conversational Customer Support**
-    *   *Application:* Connects directly to internal corporate wikis, active service contracts, and real-time shipping logs via APIs, answering customer queries with live status boundaries while strictly respecting user data permission tiers.
-*   **Automated Regulatory & Legal Document Auditing**
-    *   *Application:* Financial institutions pass thousands of pages of updated legal tax codes through Hybrid RAG structures, identifying non-compliance vectors in historical company portfolios without manual review cycles.
-*   **Medical Diagnostic & Clinical Decision Support**
-    *   *Application:* Fuses patient electronic health records (EHR) text with massive biomedical literature databases, summarizing peer-reviewed drug interaction papers instantaneously to guide physicians through rare diagnostic pathways safely.
+| Application Area | Application Description | Year First Used | Paper Link |
+| --- | --- | --- | --- |
+| **Enterprise Conversational Customer Support** | Connects directly to internal corporate wikis, active service contracts, and real-time shipping logs via APIs, answering customer queries with live status boundaries while strictly respecting user data permission tiers. | ~2023 | [Survey: Gao et al., 2023](https://arxiv.org/abs/2312.10997) |
+| **Automated Regulatory & Legal Document Auditing** | Financial institutions pass thousands of pages of updated legal tax codes through Hybrid RAG structures, identifying non-compliance vectors in historical company portfolios without manual review cycles. | ~2023 | [Survey: Gao et al., 2023](https://arxiv.org/abs/2312.10997) |
+| **Medical Diagnostic & Clinical Decision Support** | Fuses patient electronic health records (EHR) text with massive biomedical literature databases, summarizing peer-reviewed drug interaction papers instantaneously to guide physicians through rare diagnostic pathways safely. | 2023 | [Singhal et al., 2023](https://arxiv.org/abs/2305.09617) |
 
